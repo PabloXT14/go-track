@@ -76,7 +76,10 @@ const LowestLevel = slog.Level(-50) // Define a custom log level that is lower t
 
 func main() {
 	// CONFIG ZAP LOGGER
-	zapLogger, _ := zap.NewProduction()
+	zapLogger, err := zap.NewProduction()
+	if err != nil {
+		zapLogger = zap.NewNop()
+	}
 	defer zapLogger.Sync() // Flush any buffered log entries before the program exits.
 
 	zapHandler := zapslog.NewHandler(
