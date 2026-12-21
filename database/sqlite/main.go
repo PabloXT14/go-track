@@ -2,13 +2,22 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"log/slog"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
+
+	"zombiezen.com/go/sqlite"
+	"zombiezen.com/go/sqlite/sqlitex"
 )
 
 func main() {
-	db, err := sql.Open("sqlite3", "./app.db")
+	// sqliteWithDefaultInterfaceFromGo()
+	sqliteWithZombiezenInterface()
+}
+
+func sqliteWithDefaultInterfaceFromGo() {
+	db, err := sql.Open("sqlite", "./app.db")
 	if err != nil {
 		panic(err)
 	}
@@ -74,4 +83,28 @@ func main() {
 	}
 
 	slog.Info("Queried user successfully", slog.Any("user", user))
+}
+
+func sqliteWithZombiezenInterface() {
+	// :memory: creates a temporary database in RAM that is discarded when the connection is closed.
+	conn, err := sqlite.OpenConn(":memory:", sqlite.OpenReadWrite|sqlite.OpenCreate)
+	if err != nil {
+		panic(err)
+	}
+	defer conn.Close()
+
+	// Execute a simple SQL statement and print the result.
+	err = sqlitex.ExecuteTransient(
+		conn,
+		"SELECT 'Hello, World!'",
+		&sqlitex.ExecOptions{
+			ResultFunc: func(stmt *sqlite.Stmt) error {
+				fmt.Println(stmt.ColumnText(0))
+				return nil
+			},
+		})
+
+	if err != nil {
+		panic(err)
+	}
 }
