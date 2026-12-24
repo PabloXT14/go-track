@@ -7,12 +7,27 @@ services:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: app
       MYSQL_USER: user
-      MYSQL_PASSWORD: password@123
+      MYSQL_PASSWORD: password123
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
 
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pg
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
 volumes:
   mysql_data:
+    driver: local
+  postgres_data:
     driver: local
